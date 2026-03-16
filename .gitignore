@@ -10,15 +10,6 @@
 *.userosscache
 *.sln.docstates
 
-*.env
-.env*
-*appsettings*.json
-
-.claude
-.claude/
-
-docker-compose.override.yml
-
 .idea/
 .idea
 

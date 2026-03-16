@@ -1,19 +1,30 @@
+using RedisClient.API;
+using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
+// add open api
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// add redis instance
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+	options.Configuration = builder.Configuration["Redis:ConnectionString"];
+	options.InstanceName =  builder.Configuration["Redis:InstanceName"];
+});
+
+builder.Services.AddSingleton<ProductService>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// connect scalar
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+	app.MapSwagger("/openapi/{documentName}.json");
+	app.MapScalarApiReference();
 }
 
 app.UseAuthorization();

@@ -1,0 +1,32 @@
+services:
+  redis:
+    image: redis:7.2-alpine
+
+    container_name: redis-instance
+
+    restart: unless-stopped
+
+    ports:
+      - "6379:6379"
+
+    command: >
+      redis-server
+      --requirepass "Hello.1234"
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+      --loglevel notice
+
+    volumes:
+      - redis-data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "Hello.1234", "ping"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  redis-data:
+    name: redis-data
